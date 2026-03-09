@@ -1,0 +1,58 @@
+class GameUnits:
+    def __init__(self, name, health=200, damage=30):
+        self.name = name
+        self.health = health
+        self.damage = damage
+
+    def get_name(self):
+        return self.name
+
+    def is_alive(self):
+        return self.health < 0
+
+class Hero(GameUnits):
+    def take_damage(self, amount):
+        self.health -= amount
+
+    def attack(self, target):
+        print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
+        target.take_damage(self.damage)
+
+class Enemy(GameUnits):
+    def __init__(self, name, health=50, damage=10):
+        super().__init__(name, health, damage)
+        self.enemy_name = name
+        print(f"Enemy with name {self.name} was born on this world.")
+
+    def take_damage(self, amount):
+        self.health -= amount
+        if self.health < 0:
+            print(f"Enemy {self.name} die!")
+        else:
+            print(f"Enemy {self.name} also has a {self.health} HP now")
+
+    def attack(self, target):
+        print(f"Enemy {self.name} attack {target.get_name()} for {self.damage} points")
+        target.take_damage(self.damage)
+
+class Goblin(Enemy):
+    pass
+
+class Dragon(Enemy):
+    def __init__(self, name, health=50, damage=10, fire_damage=15):
+        super().__init__(name, health, damage)
+        self.fire_damage = fire_damage
+
+    def attack(self, target):
+        print(f"Enemy {self.name} attack {target.get_name()} for {self.damage} points")
+        print(f"Enemy {self.name} attack {target.get_name()} with fire for {self.fire_damage} points")
+        target.take_damage(self.damage + self.fire_damage)
+
+hero = Hero("Student", 250, 50)
+enemy1 = Goblin("HeroCutter")
+enemy2 = Dragon("FireBall")
+
+enemy1.attack(hero)
+enemy2.attack(hero)
+
+hero.attack(enemy2)
