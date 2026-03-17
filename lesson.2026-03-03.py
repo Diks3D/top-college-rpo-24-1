@@ -1,4 +1,6 @@
-class GameUnits:
+import abc
+
+class GameUnits(abc.ABC):
     def __init__(self, name, health=200, damage=30):
         self.name = name
         self.health = health
@@ -13,7 +15,35 @@ class GameUnits:
     def get_class_name(self):
         return self.__class__.__name__
 
-class Hero(GameUnits):
+class Npc(abc.ABC):
+    pass
+
+class Trader(Npc):
+    def __init__(self, store = None):
+        self.store = store
+
+    def buy_item(self, item_id):
+        pass
+
+    def sell_item(self, item):
+        pass
+
+    def show_storage(self):
+        for item in self.store:
+            print(f"Item {item.name} with ID: {item.id}")
+
+
+class BattleUnits(abc.ABC):
+
+    @abc.abstractmethod
+    def take_damage(self, amount):
+        pass
+
+    @abc.abstractmethod
+    def attack(self, target):
+        pass
+
+class Hero(GameUnits, BattleUnits):
     def take_damage(self, amount):
         self.health -= amount
 
@@ -21,7 +51,7 @@ class Hero(GameUnits):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
         target.take_damage(self.damage)
 
-class Enemy(GameUnits):
+class Enemy(GameUnits, BattleUnits):
     def __init__(self, name, health=50, damage=10):
         super().__init__(name, health, damage)
         self.enemy_name = name
@@ -35,7 +65,7 @@ class Enemy(GameUnits):
             print(f"{self.get_class_name()} {self.name} also has a {self.health} HP now")
 
     def attack(self, target):
-        print(f"Enemy {self.name} attack {target.get_name()} for {self.damage} points")
+        print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
         target.take_damage(self.damage)
 
 class Goblin(Enemy):
