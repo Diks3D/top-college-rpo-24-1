@@ -9,6 +9,9 @@ class GameUnits(abc.ABC):
     def get_name(self):
         return self.name
 
+    def is_alive(self):
+        return self.health < 0
+
     def get_class_name(self):
         return self.__class__.__name__
 
@@ -44,9 +47,6 @@ class Hero(GameUnits, BattleUnits):
     def take_damage(self, amount):
         self.health -= amount
 
-    def is_alive(self):
-        return self.health < 0
-
     def attack(self, target):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
         target.take_damage(self.damage)
@@ -56,9 +56,6 @@ class Enemy(GameUnits, BattleUnits):
         super().__init__(name, health, damage)
         self.enemy_name = name
         print(f"{self.get_class_name()} with name {self.name} was born on this world.")
-
-    def is_alive(self):
-        return self.health < 0
 
     def take_damage(self, amount):
         self.health -= amount
