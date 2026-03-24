@@ -1,18 +1,22 @@
-__all__ = ['Hero', 'Goblin', 'Dragon', 'Trader']
+__all__ = [
+    "Hero",
+    "Dragon",
+    "Goblin",
+    "Mage"
+]
 
 import abc
 
 class GameUnits(abc.ABC):
-    def __init__(self, name, health=200, damage=30):
+    def __init__(self, name):
+        assert len(name) > 3
         self.name = name
-        self.health = health
-        self.damage = damage
 
     def get_name(self):
         return self.name
 
-    def is_alive(self):
-        return self.health < 0
+    def is_not_alive(self):
+        return self.health <= 0
 
     def get_class_name(self):
         return self.__class__.__name__
@@ -34,11 +38,13 @@ class Trader(Npc):
         for item in self.store:
             print(f"Item {item.name} with ID: {item.id}")
 
-
 class BattleUnits(abc.ABC):
+    def __init__(self, health, damage):
+        self.health = health
+        self.damage = damage
 
     @abc.abstractmethod
-    def take_damage(self, amount):
+    def take_damage(self, amount, damage_type):
         pass
 
     @abc.abstractmethod
@@ -46,8 +52,16 @@ class BattleUnits(abc.ABC):
         pass
 
 class Hero(GameUnits, BattleUnits):
-    def take_damage(self, amount):
-        self.health -= amount
+    def __init__(self, name="Noob", health=50, damage=40):
+        GameUnits.__init__(self, name)
+        BattleUnits.__init__(self, health, damage)
+        print(f"A Hero {self.name} was born on this world.")
+
+    def take_damage(self, amount, damage_type="physical"):
+        if damage_type == "magical":
+            self.health -= amount * 1.5
+        else:
+            self.health -= amount
 
     def attack(self, target):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
@@ -55,12 +69,15 @@ class Hero(GameUnits, BattleUnits):
 
 class Enemy(GameUnits, BattleUnits):
     def __init__(self, name, health=50, damage=10):
-        super().__init__(name, health, damage)
-        self.enemy_name = name
+        GameUnits.__init__(self, name)
+        BattleUnits.__init__(self, health, damage)
         print(f"{self.get_class_name()} with name {self.name} was born on this world.")
 
-    def take_damage(self, amount):
-        self.health -= amount
+    def take_damage(self, amount, damage_type="physical"):
+        if damage_type == "magical":
+            self.health -= amount * 1.5
+        else:
+            self.health -= amount
         if self.health <= 0:
             print(f"{self.get_class_name()} {self.name} die!")
         else:
@@ -68,10 +85,15 @@ class Enemy(GameUnits, BattleUnits):
 
     def attack(self, target):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
-        target.take_damage(self.damage)
+        target.take_damage(self.damage, "physical")
 
 class Goblin(Enemy):
     pass
+
+class Mage(Enemy):
+    def attack(self, target):
+        print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage * 1.5} points")
+        target.take_damage(self.damage, "magical")
 
 class Dragon(Enemy):
     def __init__(self, name, health=150, damage=10, fire_damage=15):
@@ -80,5 +102,6 @@ class Dragon(Enemy):
 
     def attack(self, target):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
+        target.take_damage(self.damage, "physical")
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} with fire for {self.fire_damage} points")
-        target.take_damage(self.damage + self.fire_damage)
+        target.take_damage(self.fire_damage, "magical")
