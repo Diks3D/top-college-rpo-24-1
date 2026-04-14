@@ -69,6 +69,8 @@ class Hero(GameUnits, BattleUnits):
             self.health -= amount
         else:
             raise ValueError(f"Type of damage {damage_type} not found in UnitsDamage class")
+        if self.is_not_alive():
+            self.health = 0
 
     def attack(self, target):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
@@ -89,6 +91,7 @@ class Enemy(GameUnits, BattleUnits):
             raise ValueError(f"Type of damage {damage_type} not found in UnitsDamage class")
 
         if self.health <= 0:
+            self.health = 0
             print(f"{self.get_class_name()} {self.name} die!")
         else:
             print(f"{self.get_class_name()} {self.name} also has a {self.health} HP now")
