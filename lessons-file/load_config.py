@@ -3,6 +3,7 @@ import json
 import configparser
 from pathlib import Path
 from dotenv import load_dotenv
+from decouple import config
 
 # print(__file__)
 # print(f"{__file__}/..")
@@ -53,16 +54,16 @@ with open(enemy_names_path, "r") as file:
     enemy_names = json.load(file)
     print(enemy_names)
 
-config = configparser.ConfigParser()
-config.read(get_full_path("settings/config.ini"))
-print(config.sections())
-# print(config["DEFAULT"]["Debug"])
-# print(config[ENV]["EnemyClasses"])
-# print(config[ENV]["BornChance"])
-# print(config["test"]["EnemyClasses"])
-# print(config["test"]["BornChance"])
+config_pr = configparser.ConfigParser()
+config_pr.read(get_full_path("settings/config.ini"))
+print(config_pr.sections())
+# print(config_pr["DEFAULT"]["Debug"])
+# print(config_pr[ENV]["EnemyClasses"])
+# print(config_pr[ENV]["BornChance"])
+# print(config_pr["test"]["EnemyClasses"])
+# print(config_pr["test"]["BornChance"])
 
-debug = bool(config[ENV]["Debug"])
+debug = bool(config_pr[ENV]["Debug"])
 print(debug)
 if debug is True:
     print(f"{debug} is really True")
@@ -78,5 +79,16 @@ ROOT_DIR = Path(Path.cwd()).parent
 print(ROOT_DIR.as_posix())
 print(ROOT_DIR.as_uri())
 
+enemy_names_path = ROOT_DIR / ENEMY_NAMES_FILE_PATH
+# print(enemy_names_path) #Это тоже объект Path
 
-
+ENV = config("ENV")
+LOCALE = config("LOCALE", default="en")
+DEBUG = config("DEBUG", default=False, cast=bool)
+if DEBUG is True:
+    print(f"{DEBUG} is True")
+else:
+    print(f"{DEBUG} is False")
+print(f"ENV: {ENV}")
+print(f"ENV: {LOCALE}")
+print(f"ENV: {DEBUG}")
