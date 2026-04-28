@@ -3,16 +3,25 @@ __all__ = [
 ]
 
 import random
+import json
+from settings import *
+from .factories import *
 from .service_container import ServiceContainer
 
 class Game():
-    def __init__(self, config=None):
+    def __init__(self):
         self.hero=None
         self.enemies=[]
-        if config is None:
-            self.config={}
-        else:
-            self.config=config
+        hero_names = []
+        with open(HERO_NAMES_FILE_PATH, "r") as file:
+            for line in file:
+                hero_names.append(line.strip().strip('"'))
+
+        with open(ENEMY_NAMES_FILE_PATH, "r") as file:
+            enemy_names = json.load(file)
+
+        ServiceContainer.set_service('hero_factory', HeroFactory(hero_names))
+        ServiceContainer.set_service('enemy_factory', EnemyFactory(enemy_names))
 
     def start(self):
         hero = self.load_hero()
@@ -20,10 +29,8 @@ class Game():
             hero = self.create_hero()
         self.hero = hero
 
-        enemy_types = self.config.get('enemy_types')
-        enemy_born_chances = self.config.get('enemy_born_chances')
         enemy_factory = ServiceContainer.get_service('enemy_factory')
-        for enemy_class in random.choices(enemy_types, weights=enemy_born_chances, k=4):
+        for enemy_class in random.choices(ENEMY_CLASSES, weights=BORN_CHANCES, k=4):
             self.enemies.append(enemy_factory.create(enemy_class))
 
     def load_hero(self):

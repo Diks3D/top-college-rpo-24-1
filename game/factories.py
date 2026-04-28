@@ -21,10 +21,10 @@ class HeroFactory(GameUnitFactory):
         return Hero(random.choice(self.hero_names), 300, 50)
 
 class EnemyFactory(GameUnitFactory):
-    def __init__(self, dragon_names, goblin_names, mage_names):
-        self.dragon_names = dragon_names
-        self.goblin_names = goblin_names
-        self.mage_names = mage_names
+    def __init__(self, enemy_names :dict):
+        self.dragon_names = enemy_names.get("dragon_names")
+        self.goblin_names = enemy_names.get("goblin_names")
+        self.mage_names = enemy_names.get("mage_names")
 
     def create(self, enemy_type):
         match enemy_type:
