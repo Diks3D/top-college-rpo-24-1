@@ -6,6 +6,11 @@ __all__ = [
 ]
 
 import abc
+import enum
+
+class UnitsDamage(enum.StrEnum):
+    magical = 'magical'
+    physical = 'physical'
 
 class GameUnits(abc.ABC):
     def __init__(self, name):
@@ -14,9 +19,6 @@ class GameUnits(abc.ABC):
 
     def get_name(self):
         return self.name
-
-    def is_not_alive(self):
-        return self.health <= 0
 
     def get_class_name(self):
         return self.__class__.__name__
@@ -51,17 +53,24 @@ class BattleUnits(abc.ABC):
     def attack(self, target):
         pass
 
+    def is_not_alive(self):
+        return self.health <= 0
+
 class Hero(GameUnits, BattleUnits):
     def __init__(self, name="Noob", health=50, damage=40):
         GameUnits.__init__(self, name)
         BattleUnits.__init__(self, health, damage)
         print(f"A Hero {self.name} was born on this world.")
 
-    def take_damage(self, amount, damage_type="physical"):
-        if damage_type == "magical":
+    def take_damage(self, amount, damage_type=UnitsDamage.physical):
+        if damage_type == UnitsDamage.magical:
             self.health -= amount * 1.5
-        else:
+        elif damage_type == UnitsDamage.physical:
             self.health -= amount
+        else:
+            raise ValueError(f"Type of damage {damage_type} not found in UnitsDamage class")
+        if self.is_not_alive():
+            self.health = 0
 
     def attack(self, target):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
@@ -73,19 +82,23 @@ class Enemy(GameUnits, BattleUnits):
         BattleUnits.__init__(self, health, damage)
         print(f"{self.get_class_name()} with name {self.name} was born on this world.")
 
-    def take_damage(self, amount, damage_type="physical"):
-        if damage_type == "magical":
+    def take_damage(self, amount, damage_type=UnitsDamage.physical):
+        if damage_type == UnitsDamage.magical:
             self.health -= amount * 1.5
-        else:
+        elif damage_type == UnitsDamage.physical:
             self.health -= amount
+        else:
+            raise ValueError(f"Type of damage {damage_type} not found in UnitsDamage class")
+
         if self.health <= 0:
+            self.health = 0
             print(f"{self.get_class_name()} {self.name} die!")
         else:
             print(f"{self.get_class_name()} {self.name} also has a {self.health} HP now")
 
     def attack(self, target):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
-        target.take_damage(self.damage, "physical")
+        target.take_damage(self.damage, UnitsDamage.physical)
 
 class Goblin(Enemy):
     pass
@@ -93,7 +106,7 @@ class Goblin(Enemy):
 class Mage(Enemy):
     def attack(self, target):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage * 1.5} points")
-        target.take_damage(self.damage, "magical")
+        target.take_damage(self.damage, UnitsDamage.magical)
 
 class Dragon(Enemy):
     def __init__(self, name, health=150, damage=10, fire_damage=15):
@@ -102,6 +115,6 @@ class Dragon(Enemy):
 
     def attack(self, target):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
-        target.take_damage(self.damage, "physical")
+        target.take_damage(self.damage, UnitsDamage.physical)
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} with fire for {self.fire_damage} points")
-        target.take_damage(self.fire_damage, "magical")
+        target.take_damage(self.fire_damage, UnitsDamage.magical)
