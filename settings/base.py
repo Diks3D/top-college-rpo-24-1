@@ -13,7 +13,7 @@ import configparser
 from pathlib import Path
 from decouple import config
 
-ROOT_DIR = Path(Path.cwd())
+ROOT_DIR = Path(__file__).parent.parent
 
 ENV = config("ENV", default="production")
 
@@ -24,18 +24,14 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 config_psr = configparser.ConfigParser()
 config_psr.read(ROOT_DIR / "settings" / "config.ini" )
 
-def convert_to_float(config_string :str) -> list:
-    result = []
-    for value in config_string.split(","):
-        result.append(float(value))
-    return result
+HERO_NAMES_FILE_PATH = ROOT_DIR / config_psr[ENV]["HeroNamesFilePath"].strip('"')
+ENEMY_NAMES_FILE_PATH = ROOT_DIR / config_psr[ENV]["EnemyNamesFilePath"].strip('"')
+ENEMY_CLASSES = config_psr[ENV]["EnemyClasses"].split(",")
+BORN_CHANCES = map(lambda x: float(x), config_psr[ENV]["BornChance"].split(","))
 
-HERO_NAMES_FILE_PATH = ROOT_DIR / "resources/hero_names.txt"
-ENEMY_NAMES_FILE_PATH = ROOT_DIR / "resources/enemy_names.json"
-ENEMY_CLASSES = "Dragon,Goblin,Mage".split(",")
-BORN_CHANCES = convert_to_float("0.2,0.5,0.3")
-
-# HERO_NAMES_FILE_PATH = config_psr["develop"]["HeroNamesFilePath"]
-# ENEMY_NAMES_FILE_PATH = config_psr["develop"]["HeroNamesFilePath"]
-# ENEMY_CLASSES = config_psr["develop"]["EnemyClasses"]
-# BORN_CHANCES = config_psr["develop"]["BornChance"]
+# def convert_to_float(config_string :str) -> list:
+#     result = []
+#     for value in config_string.split(","):
+#         result.append(float(value))
+#     return result
+# BORN_CHANCES = convert_to_float("0.2,0.5,0.3")
