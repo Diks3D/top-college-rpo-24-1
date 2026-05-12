@@ -1,11 +1,24 @@
 __all__ = [
+    "EnemyNamesDTO",
     "HeroFactory",
     "EnemyFactory"
 ]
 
 import abc
 import random
+from dataclasses import dataclass
+
 from .game_units import *
+
+@dataclass
+class EnemyNamesDTO:
+    dragon_names: list = None
+    goblin_names: list = None
+    mage_names: list = None
+
+    @classmethod
+    def from_dict(cls, dict :dict):
+        return EnemyNamesDTO(dict.get("dragon_names"), dict.get("goblin_names"), dict.get("mage_names"))
 
 class GameUnitFactory(abc.ABC):
 
@@ -21,10 +34,10 @@ class HeroFactory(GameUnitFactory):
         return Hero(random.choice(self.hero_names), 300, 50)
 
 class EnemyFactory(GameUnitFactory):
-    def __init__(self, enemy_names :dict):
-        self.dragon_names = enemy_names.get("dragon_names")
-        self.goblin_names = enemy_names.get("goblin_names")
-        self.mage_names = enemy_names.get("mage_names")
+    def __init__(self, enemy_names :EnemyNamesDTO):
+        self.dragon_names = enemy_names.dragon_names
+        self.goblin_names = enemy_names.goblin_names
+        self.mage_names = enemy_names.mage_names
 
     def create(self, enemy_type):
         match enemy_type:

@@ -76,6 +76,9 @@ class Hero(GameUnits, BattleUnits):
         print(f"Hero {self.name} attack {target.get_name()} for {self.damage} points")
         target.take_damage(self.damage)
 
+    def __repr__(self):
+        return f"Hero('{self.name}', '{self.health}', '{self.damage}')"
+
 class Enemy(GameUnits, BattleUnits):
     def __init__(self, name, health=50, damage=10):
         GameUnits.__init__(self, name)
@@ -100,6 +103,9 @@ class Enemy(GameUnits, BattleUnits):
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} for {self.damage} points")
         target.take_damage(self.damage, UnitsDamage.physical)
 
+    def __repr__(self):
+        return f"{self.__class__.__name__}('{self.name}', '{self.health}', '{self.damage}')"
+
 class Goblin(Enemy):
     pass
 
@@ -118,3 +124,6 @@ class Dragon(Enemy):
         target.take_damage(self.damage, UnitsDamage.physical)
         print(f"{self.get_class_name()} {self.name} attack {target.get_name()} with fire for {self.fire_damage} points")
         target.take_damage(self.fire_damage, UnitsDamage.magical)
+
+    def __repr__(self):
+        return f"Dragon('{self.name}', '{self.health}', '{self.damage}', '{self.fire_damage}')"

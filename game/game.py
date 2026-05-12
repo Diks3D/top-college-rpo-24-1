@@ -18,7 +18,7 @@ class Game():
                 hero_names.append(line.strip().strip('"'))
 
         with open(ENEMY_NAMES_FILE_PATH, "r") as file:
-            enemy_names = json.load(file)
+            enemy_names = EnemyNamesDTO.from_dict(json.load(file))
 
         ServiceContainer.set_service('hero_factory', HeroFactory(hero_names))
         ServiceContainer.set_service('enemy_factory', EnemyFactory(enemy_names))
